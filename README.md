@@ -4,7 +4,9 @@ Browse a folder as a mind map and reorganize the Markdown notes inside it. Drag 
 
 [中文指南](./docs/README.zh-CN.md) · [Download 2.1.3](https://github.com/ZiYuHeLu/Folder-Atlas/releases/tag/2.1.3)
 
-![Folder Atlas showing 30 machine learning notes in three columns](./docs/columns.png)
+![Twelve research notes grouped into three folder branches](./docs/tree.png)
+
+Each of these three folders contains four notes. Folder Atlas counts notes in each folder separately when deciding whether to wrap them into columns.
 
 **The interface is primarily in Simplified Chinese.** Folder Atlas works locally and requires Obsidian 1.15.1 or later. Tested on Windows desktop. Mobile, macOS and Linux have not been verified on devices.
 
@@ -15,7 +17,15 @@ Browse a folder as a mind map and reorganize the Markdown notes inside it. Drag 
 3. Press **Ctrl/Cmd + F** and enter a title, path, Pinyin or initials. For example, `ljhg` matches 逻辑回归. Use the arrow keys to preview a match, Enter to go there or Esc to restore the previous view.
 4. Select a note and zoom to 108% to see an excerpt and tags. At 150%, scroll through up to 540 characters. Click the arrow to open the note.
 
+![Searching for 逻辑回归 by typing its Pinyin initials ljhg](./docs/search.png)
+
 ![Reading a local excerpt and tags on the map](./docs/reading.png)
+
+### When do vertical columns appear?
+
+Enable automatic columns in **视图设置**. A folder with at least 12 Markdown notes directly inside it can wrap when the list is too tall for one column and the canvas has room for two. All 30 notes below share one folder.
+
+![Thirty machine learning notes in three columns](./docs/columns.png)
 
 ## Organize a folder
 

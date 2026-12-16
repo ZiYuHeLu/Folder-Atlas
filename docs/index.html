@@ -6,21 +6,22 @@
 a{color:inherit;text-underline-offset:5px}a:hover{color:var(--accent)}button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}a:focus-visible,button:focus-visible{outline:3px solid #906aff;outline-offset:3px}
 main,header,footer{max-width:1250px;margin:auto;padding-inline:5%}header,nav,.brand,.actions,footer,.tabs{display:flex;align-items:center;gap:22px}header,footer{justify-content:space-between}header{height:84px;border-bottom:1px solid var(--line)}.brand{gap:10px;font-weight:700;font-size:20px;letter-spacing:-.6px}
 nav a,nav button,.actions a{text-decoration:none;font-size:15px;font-weight:550}
-.hero{display:grid;grid-template-columns:40% 60%;align-items:center;padding:76px 0 68px}
+.hero{display:grid;grid-template-columns:40% 60%;align-items:center;padding:56px 0 32px}
 .copy{padding-right:30px}small{color:var(--accent);font-size:14px;font-weight:600}
 h1{font-size:clamp(38px,4.35vw,61px);line-height:1.23;letter-spacing:-.055em;margin:15px 0 20px;text-wrap:balance}
 :lang(en) h1{line-height:1.05}p{color:var(--muted);margin:0 0 24px}.copy p{font-size:17px;max-width:22em}
 .actions{gap:18px;flex-wrap:wrap}.actions a:first-child{background:var(--accent);color:#fff;padding:12px 18px;border-radius:10px}.actions a:first-child:hover{background:#5137ae}
-figure{margin:0}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;box-shadow:0 15px 40px #342c6710}
-.tabs{margin-top:20px;justify-content:center;font-size:14px;gap:6px}
-.tabs button{border-radius:20px;padding:7px 18px;color:var(--muted)}
+figure{margin:0;min-width:0}#zoom{display:block;cursor:zoom-in}figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;box-shadow:0 15px 40px #342c6710}
+.tabs{margin-top:18px;justify-content:center;font-size:14px;gap:4px;flex-wrap:wrap}#caption{font-size:14px;line-height:1.6;margin:12px auto 0;max-width:40em;min-height:4.8em;text-align:center;text-wrap:pretty}
+.tabs button{border-radius:20px;padding:8px 14px;color:var(--muted)}
 .tabs button[aria-pressed=true]{background:#eee9ff;color:#5734b8;font-weight:600}
 article{border-top:1px solid var(--line);display:grid;grid-template-columns:40% 60%;padding:44px 0 32px}
 h2{margin:0 0 20px;font-size:28px;letter-spacing:-.04em}ol{margin:0;padding:0;list-style:none;counter-reset:num}
 li{position:relative;padding:0 0 20px 34px;counter-increment:num;color:var(--muted)}li::before{content:counter(num);position:absolute;left:0;color:var(--accent);font-weight:600}
 code{background:#eeedf5;border-radius:5px;padding:2px 5px;overflow-wrap:anywhere;font-size:.87em}footer{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-block:25px}
 @media(max-width:920px){.hero,article{grid-template-columns:1fr;gap:20px}.hero{padding:42px 0}.copy{padding:0 0 15px}.copy p{max-width:none}header{height:65px}.brand{font-size:17px}nav{gap:10px}article{padding:26px 0}h2{margin:0}}
-@media(max-width:470px){nav a:first-child{display:none}footer{flex-wrap:wrap;gap:8px}.tabs button{padding:7px 12px}}
+@media(max-width:470px){nav a:first-child{display:none}footer{flex-wrap:wrap;gap:8px}.tabs{display:grid;grid-template-columns:repeat(2,1fr)}.tabs button{padding:8px 4px}#caption{text-align:left;min-height:6.4em}}
+@media(max-width:470px){:lang(zh-CN) .tabs{display:flex;gap:1px;justify-content:space-evenly}:lang(zh-CN) .tabs button{font-size:13px;padding:9px 5px}}
 </style></head>
 <body>
 <header><div class="brand"><svg width="29" height="29" viewBox="0 0 28 28" aria-hidden="true"><path d="M5 6V17Q5 22 10 22H20M5 15Q5 11 10 11H21" stroke="#7555dc" stroke-width="2.7" fill="none"/><g fill="#7555dc"><circle cx="5" cy="5" r="4"/><rect x="14" y="7.5" width="12" height="7" rx="3"/><rect x="14" y="18.5" width="12" height="7" rx="3"/></g></svg>Folder Atlas</div>
@@ -30,7 +31,18 @@ code{background:#eeedf5;border-radius:5px;padding:2px 5px;overflow-wrap:anywhere
 <h1 data-en="Organize notes on a map of your folders.">在导图上，<br>整理你的笔记。</h1>
 <p data-en="Drag a note to move it to another folder. Search by name, path or Pinyin, then zoom in to read without leaving the map. The plugin interface is mainly in Chinese.">拖动笔记就能换目录。按路径或拼音找到目标，放大读一段原文，再回到整张图。</p>
 <div class="actions"><a href="https://community.obsidian.md/plugins/vault-branch-canvas" data-en="Add to Obsidian ↗">在 Obsidian 中安装 ↗</a><a id="guide" href="https://github.com/ZiYuHeLu/Folder-Atlas/blob/main/docs/README.zh-CN.md" data-en="Read the guide ↗">使用指南 ↗</a></div></div>
-<figure><a id="zoom" href="columns.png"><img id="shot" src="columns.png" width="1264" height="809" alt="30 篇笔记自动分列"></a><figcaption class="tabs"><button data-img="columns" aria-pressed="true" data-en="Automatic columns">智能分列</button><button data-img="reading" aria-pressed="false" data-en="Reading preview">放大阅读</button></figcaption></figure></section>
+<figure>
+<a id="zoom" href="tree.png"><img id="shot" src="tree.png" width="1264" height="781" alt="研究笔记下的三个子文件夹及各自的笔记"></a>
+<figcaption>
+<div class="tabs">
+<button data-img="tree" aria-pressed="true" data-en="Folder tree">目录树</button>
+<button data-img="columns" aria-pressed="false" data-en="Columns">智能分列</button>
+<button data-img="search" aria-pressed="false" data-en="Pinyin search">拼音搜索</button>
+<button data-img="reading" aria-pressed="false" data-en="Reading">放大阅读</button>
+</div>
+<p id="caption" aria-live="polite">12 篇笔记分在 3 个子文件夹里，各自沿分支展开。单击文件夹可收起这条分支。</p>
+</figcaption>
+</figure></section>
 <article><h2 data-en="Try it with one folder">从一个文件夹开始</h2><ol>
 <li data-en="Right-click a folder in the file explorer and choose 在 Folder Atlas 中显示. Click a folder to unfold its contents.">右键文件夹，选择「在 Folder Atlas 中显示」。单击分支就能展开下一层。</li>
 <li data-en="Press Ctrl or Cmd + F. Try ljhg to find 逻辑回归. Press Esc to return to the previous view.">按 Ctrl 或 Cmd + F 搜索。试着输入 ljhg，找到「逻辑回归」，按 Esc 回到原来的位置。</li>
@@ -44,7 +56,34 @@ code{background:#eeedf5;border-radius:5px;padding:2px 5px;overflow-wrap:anywhere
 <script>
 const t=document.querySelectorAll('[data-en]'),buttons=document.querySelectorAll('[data-img]'),shot=document.querySelector('#shot');
 for(const e of t)e.dataset.zh=e.innerHTML;
-function show(b){for(const other of buttons)other.setAttribute('aria-pressed',String(b===other));shot.src=b.dataset.img+'.png';shot.alt=b.textContent;document.querySelector('#zoom').href=shot.src}
+const examples = {
+  tree: {
+    zh: ['研究笔记下的三个子文件夹及各自的笔记', '12 篇笔记分在 3 个子文件夹里，各自沿分支展开。单击文件夹可收起这条分支。'],
+    en: ['Three branches with four research notes each', 'These 12 notes sit in three subfolders. Each folder has its own branch. Click a folder to collapse it.']
+  },
+  columns: {
+    zh: ['同一文件夹的 30 篇笔记沿竖线排成三列', '这里的 30 篇笔记排成了 3 列。开启「智能分列」后，同一文件夹下直接存放至少 12 篇笔记、一列放不下且画布够宽时，才会自动分列。'],
+    en: ['Thirty notes arranged along three vertical lines', 'These 30 notes share one folder. With automatic columns on, at least 12 notes directly in a folder can wrap when one column is too tall and the canvas is wide enough.']
+  },
+  search: {
+    zh: ['输入 ljhg，匹配并高亮「02 逻辑回归」', '按 Ctrl 或 Cmd + F，输入拼音首字母 ljhg 定位「逻辑回归」。按 Esc 回到搜索前的位置。'],
+    en: ['The Pinyin initials ljhg highlight the note 逻辑回归', 'Press Ctrl or Cmd + F and type ljhg to locate 逻辑回归 by its Pinyin initials. Press Esc to return to your previous view.']
+  },
+  reading: {
+    zh: ['导图右上角显示逻辑回归的正文和标签', '选中笔记，放大到 108% 查看摘录和标签。达到 150% 后，可以在预览里滚动阅读。'],
+    en: ['An excerpt and tags beside the selected note', 'Select a note and zoom to 108% to see an excerpt and tags. At 150% you can scroll through a longer passage.']
+  }
+};
+function show(b) {
+  for (const other of buttons) other.setAttribute('aria-pressed', String(b === other));
+  const key = b.dataset.img;
+  const [alt, caption] = examples[key][document.documentElement.lang === 'en' ? 'en' : 'zh'];
+  const file = key + '.png';
+  shot.alt = alt;
+  if (shot.getAttribute('src') !== file) shot.src = file;
+  document.querySelector('#caption').textContent = caption;
+  document.querySelector('#zoom').href = file;
+}
 function language(en){document.documentElement.lang=en?'en':'zh-CN';for(const e of t){if(en)e.textContent=e.dataset.en;else e.innerHTML=e.dataset.zh}document.querySelector('#guide').href='https://github.com/ZiYuHeLu/Folder-Atlas'+(en?'#readme':'/blob/main/docs/README.zh-CN.md');show(document.querySelector('[aria-pressed=true]'))}
 for(const b of buttons)b.onclick=()=>show(b);
 document.querySelector('#language').onclick=()=>language(document.documentElement.lang!=='en');
