@@ -136,12 +136,14 @@ export class Motion {
       ghost.removeAttribute("data-path");
       ghost.setAttribute("aria-hidden", "true");
       ghost.inert = true;
-      ghost.style.transform =
-        "translate(" +
-        (from.x + offset.x) +
-        "px," +
-        (from.y + offset.y) +
-        "px)";
+      ghost.setCssStyles({
+        transform:
+          "translate(" +
+          (from.x + offset.x) +
+          "px," +
+          (from.y + offset.y) +
+          "px)",
+      });
       this.canvas.querySelector(".fa-layer")!.append(ghost);
       this.animate(
         ghost,

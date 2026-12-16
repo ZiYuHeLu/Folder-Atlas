@@ -228,8 +228,7 @@ export class VaultService implements IndexStorage {
   }
 
   async backup(path: string, content: string) {
-    const backupPath =
-      path + ".recovery-" + globalThis.crypto.randomUUID() + ".bak";
+    const backupPath = path + ".recovery-" + crypto.randomUUID() + ".bak";
     if (!this.folder(parentOf(backupPath)))
       throw new Error("The index folder is no longer available.");
     const backup = await this.app.vault.create(backupPath, content);
@@ -239,7 +238,7 @@ export class VaultService implements IndexStorage {
         this.app.vault.getAbstractFileByPath(backupPath) === backup &&
         (await this.app.vault.read(backup)) === content
       ) {
-        await this.app.vault.delete(backup);
+        await this.app.fileManager.trashFile(backup);
       }
     };
   }

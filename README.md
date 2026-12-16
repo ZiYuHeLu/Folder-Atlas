@@ -2,7 +2,7 @@
 
 Browse a folder as a mind map and reorganize the Markdown notes inside it. Drag a note to another branch to move the file, search by path or Pinyin, and zoom in to read a passage without leaving the map.
 
-[中文指南](./docs/README.zh-CN.md) · [Download 2.1.0](https://github.com/ZiYuHeLu/Folder-Atlas/releases/tag/2.1.0)
+[中文指南](./docs/README.zh-CN.md) · [Download 2.1.1](https://github.com/ZiYuHeLu/Folder-Atlas/releases/tag/2.1.1)
 
 ![Folder Atlas showing 30 machine learning notes in three columns](./docs/columns.png)
 
@@ -36,7 +36,7 @@ In the upper right, open **视图设置** to toggle smooth motion, automatic col
 
 ## Install manually
 
-Download the [release](https://github.com/ZiYuHeLu/Folder-Atlas/releases/tag/2.1.0). Extract the plugin ZIP into `.obsidian/plugins/vault-branch-canvas/` inside the vault, or place the individual `manifest.json`, `main.js` and `styles.css` files there. Restart Obsidian and enable Folder Atlas under Community plugins.
+Download the [release](https://github.com/ZiYuHeLu/Folder-Atlas/releases/tag/2.1.1). Extract the plugin ZIP into `.obsidian/plugins/vault-branch-canvas/` inside the vault, or place the individual `manifest.json`, `main.js` and `styles.css` files there. Restart Obsidian and enable Folder Atlas under Community plugins.
 
 To upgrade an older manual installation, disable the plugin, back up its folder and replace the program files in place. Keep `data.json` and avoid installing two copies with the same ID.
 

@@ -41,7 +41,7 @@ export class Confirm extends Modal {
       .addButton((b) => b.setButtonText("取消").onClick(() => this.close()))
       .addButton((b) =>
         b
-          .setWarning()
+          .setDestructive()
           .setButtonText("确认删除")
           .onClick(() => {
             this.close();
@@ -69,7 +69,6 @@ export class Adjust extends Modal {
         s
           .setLimits(min, max, 1)
           .setValue(this.current[key])
-          .setDynamicTooltip()
           .onChange((value) => {
             this.current = { ...this.current, [key]: value };
             this.change(this.current);

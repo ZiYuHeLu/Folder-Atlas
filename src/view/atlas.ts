@@ -754,19 +754,21 @@ export class AtlasView extends ItemView {
       "aria-label",
       kind === "rename" ? "重命名" : input.placeholder,
     );
-    input.style.left =
-      Math.max(
-        6,
-        Math.min(
-          this.scene.canvas.clientWidth - 248,
-          x + b.x * scale + (kind === "rename" ? 0 : b.width * scale + 16),
-        ),
-      ) + "px";
-    input.style.top =
-      Math.max(
-        6,
-        Math.min(this.scene.canvas.clientHeight - 50, y + b.y * scale),
-      ) + "px";
+    input.setCssStyles({
+      left:
+        Math.max(
+          6,
+          Math.min(
+            this.scene.canvas.clientWidth - 248,
+            x + b.x * scale + (kind === "rename" ? 0 : b.width * scale + 16),
+          ),
+        ) + "px",
+      top:
+        Math.max(
+          6,
+          Math.min(this.scene.canvas.clientHeight - 50, y + b.y * scale),
+        ) + "px",
+    });
     if (kind === "rename") input.value = n.name;
     const close = () => {
       input.onblur = null;

@@ -123,7 +123,9 @@ export function gesture(scene: Scene, actions: Actions) {
       const r = scene.host.getBoundingClientRect();
       ghost.hidden = false;
       ghost.setText(drag.name);
-      ghost.style.transform = `translate(${e.clientX - r.left + 14}px,${e.clientY - r.top + 12}px)`;
+      ghost.setCssStyles({
+        transform: `translate(${e.clientX - r.left + 14}px,${e.clientY - r.top + 12}px)`,
+      });
       if (!frame) frame = win.requestAnimationFrame(tick);
     }
   };

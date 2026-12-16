@@ -282,8 +282,10 @@ export class Scene {
       width: (w + 140) / scale,
       height: (h + 140) / scale,
     };
-    this.world.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
-    this.canvas.style.backgroundPosition = x + "px " + y + "px";
+    this.world.setCssStyles({
+      transform: `translate(${x}px,${y}px) scale(${scale})`,
+    });
+    this.canvas.setCssStyles({ backgroundPosition: x + "px " + y + "px" });
     const mode = this.semantic ? modeAt(scale, this.mode) : "titles";
     if (mode !== this.mode) {
       this.edgeCache = undefined;
@@ -458,20 +460,24 @@ export class Scene {
       }
     }
     if (!caption) {
-      div.style.width = box.width + "px";
-      div.style.height = box.height + "px";
-      div.style.transform = `translate(${box.x}px,${box.y}px)`;
+      div.setCssStyles({
+        width: box.width + "px",
+        height: box.height + "px",
+        transform: `translate(${box.x}px,${box.y}px)`,
+      });
     } else {
-      div.style.width = Math.min(182, Math.max(80, box.width * 0.83)) + "px";
-      div.style.height = "27px";
-      div.style.transform =
-        "translate(" +
-        (box.x + shift / scale) +
-        "px," +
-        (box.y + box.height / 2 - 13.5 / scale) +
-        "px) scale(" +
-        1 / scale +
-        ")";
+      div.setCssStyles({
+        width: Math.min(182, Math.max(80, box.width * 0.83)) + "px",
+        height: "27px",
+        transform:
+          "translate(" +
+          (box.x + shift / scale) +
+          "px," +
+          (box.y + box.height / 2 - 13.5 / scale) +
+          "px) scale(" +
+          1 / scale +
+          ")",
+      });
     }
     return div;
   }
