@@ -7,7 +7,6 @@
   --fa-solid: var(--interactive-accent);
   --fa-on: var(--text-on-accent);
   --fa-edge: color-mix(in srgb, var(--fa-muted) 41%, var(--fa-bg));
-  --fa-dot: color-mix(in srgb, var(--fa-muted) 17%, var(--fa-bg));
   --fa-border: color-mix(in srgb, var(--fa-muted) 24%, var(--fa-bg));
   --fa-path: color-mix(in srgb, var(--fa-accent) 78%, var(--fa-bg));
   --fa-tint: color-mix(in srgb, var(--fa-accent) 12%, var(--fa-bg));
@@ -33,7 +32,6 @@
 }
 .fa-view.fa-dark {
   --fa-bg: #191a20;
-  --fa-dot: #2b2e39;
   --fa-panel: #21232b;
   --fa-ink: #e7e7f1;
   --fa-muted: #b2b5c7;
@@ -161,14 +159,7 @@
   outline: none;
   cursor: grab;
   touch-action: none;
-  background: radial-gradient(var(--fa-dot) 0.85px, transparent 1px) 0 0/22px
-    22px;
-}
-.fa-plain .fa-canvas {
-  background: none;
-}
-.fa-view .fa-canvas {
-  background-color: var(--fa-bg);
+  background: var(--fa-bg);
 }
 .view-content.fa-view {
   background-color: var(--fa-bg);

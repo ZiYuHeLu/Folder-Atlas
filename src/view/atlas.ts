@@ -239,7 +239,6 @@ export class AtlasView extends ItemView {
   }
   private theme() {
     const el = this.contentEl;
-    el.toggleClass("fa-plain", !this.settings.dots);
     el.toggleClass("fa-dark", this.settings.theme === "dark");
     el.toggleClass("fa-light", this.settings.theme === "light");
   }
@@ -422,10 +421,7 @@ export class AtlasView extends ItemView {
     if (!this.scene.map?.byPath.has(this.selected))
       this.selected = this.focusPath;
     this.highlight();
-    const folderCount = Array.from(this.model!.nodes.values()).reduce(
-      (s, c) => s + Number(c.type === "folder"),
-      0,
-    );
+    const folderCount = this.model!.folderCount;
     this.stats.empty();
     setIcon(this.stats.createSpan(), "folder");
     this.stats.createSpan({ text: folderCount + " 个文件夹" });
@@ -1084,16 +1080,6 @@ export class AtlasView extends ItemView {
       this.modal.open();
     });
     menu.addSeparator();
-    add(
-      "点阵背景",
-      "grid-3x3",
-      () => {
-        this.settings.dots = !this.settings.dots;
-        this.theme();
-        void this.plugin.save();
-      },
-      this.settings.dots,
-    );
     for (const [key, name] of [
       ["auto", "跟随 Obsidian"],
       ["light", "浅色"],

@@ -2,7 +2,7 @@
 
 Browse a folder as a mind map and reorganize the Markdown notes inside it. Drag a note to another branch to move the file, search by path or Pinyin, and zoom in to read a passage without leaving the map.
 
-[中文指南](./docs/README.zh-CN.md) · [Download 2.1.1](https://github.com/ZiYuHeLu/Folder-Atlas/releases/tag/2.1.1)
+[中文指南](./docs/README.zh-CN.md) · [Download 2.1.3](https://github.com/ZiYuHeLu/Folder-Atlas/releases/tag/2.1.3)
 
 ![Folder Atlas showing 30 machine learning notes in three columns](./docs/columns.png)
 
@@ -34,9 +34,13 @@ Browse a folder as a mind map and reorganize the Markdown notes inside it. Drag 
 
 In the upper right, open **视图设置** to toggle smooth motion, automatic columns or semantic zoom. When a single column is too long, folders with at least 12 notes can wrap into two to five columns depending on the window and label widths. The order runs down each column, then to the right. Narrow windows keep a single column. Zooming out prioritizes folder names and the selected path.
 
-## Install manually
+## Install
 
-Download the [release](https://github.com/ZiYuHeLu/Folder-Atlas/releases/tag/2.1.1). Extract the plugin ZIP into `.obsidian/plugins/vault-branch-canvas/` inside the vault, or place the individual `manifest.json`, `main.js` and `styles.css` files there. Restart Obsidian and enable Folder Atlas under Community plugins.
+Open [Folder Atlas in Community Plugins](https://community.obsidian.md/plugins/vault-branch-canvas), choose **Add to Obsidian**, then install and enable it.
+
+### Manual installation
+
+Download the [release](https://github.com/ZiYuHeLu/Folder-Atlas/releases/tag/2.1.3). Extract the plugin ZIP into `.obsidian/plugins/vault-branch-canvas/` inside the vault, or place the individual `manifest.json`, `main.js` and `styles.css` files there. Restart Obsidian and enable Folder Atlas under Community plugins.
 
 To upgrade an older manual installation, disable the plugin, back up its folder and replace the program files in place. Keep `data.json` and avoid installing two copies with the same ID.
 

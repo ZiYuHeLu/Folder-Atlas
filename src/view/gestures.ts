@@ -58,9 +58,21 @@ export function gesture(scene: Scene, actions: Actions) {
   };
   const tick = () => {
     frame = 0;
-    if (!drag?.active || !drag.path) return;
+    if (!drag?.active) return;
+    if (!drag.path) {
+      const dx = drag.px - drag.x,
+        dy = drag.py - drag.y;
+      drag.x = drag.px;
+      drag.y = drag.py;
+      if (dx || dy) scene.pan(dx, dy);
+      return;
+    }
     const r = el.getBoundingClientRect(),
       { px, py } = drag;
+    const host = scene.host.getBoundingClientRect();
+    ghost.setCssStyles({
+      transform: `translate(${px - host.left + 14}px,${py - host.top + 12}px)`,
+    });
     const dx = px < r.left + 30 ? 8 : px > r.right - 30 ? -8 : 0,
       dy = py < r.top + 30 ? 8 : py > r.bottom - 30 ? -8 : 0;
     if (
@@ -93,7 +105,7 @@ export function gesture(scene: Scene, actions: Actions) {
       (e.target as Element).closest("button,input")
     )
       return;
-    scene.interrupt();
+    scene.pauseForPointer();
     const hit = find(e.target);
     el.focus({ preventScroll: true });
     drag = {
@@ -112,32 +124,32 @@ export function gesture(scene: Scene, actions: Actions) {
     if (!drag || drag.id !== e.pointerId) return;
     if (!drag.active && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6)
       return;
-    drag.active = true;
-    if (!drag.path) {
-      scene.pan(e.clientX - drag.px, e.clientY - drag.py);
-      el.addClass("panning");
+    if (!drag.active) {
+      last = undefined;
+      drag.active = true;
+      if (drag.path) {
+        ghost.hidden = false;
+        ghost.setText(drag.name);
+      } else el.addClass("panning");
     }
     drag.px = e.clientX;
     drag.py = e.clientY;
-    if (drag.path) {
-      const r = scene.host.getBoundingClientRect();
-      ghost.hidden = false;
-      ghost.setText(drag.name);
-      ghost.setCssStyles({
-        transform: `translate(${e.clientX - r.left + 14}px,${e.clientY - r.top + 12}px)`,
-      });
-      if (!frame) frame = win.requestAnimationFrame(tick);
-    }
+    if (!frame) frame = win.requestAnimationFrame(tick);
   };
   el.onpointerup = (e) => {
     if (drag?.id !== e.pointerId) return;
     const { path, active } = drag;
+    if (active && !path && (e.clientX !== drag.x || e.clientY !== drag.y))
+      scene.pan(e.clientX - drag.x, e.clientY - drag.y);
     const drop =
       active && path
         ? destination(e.clientX, e.clientY)?.dataset.path
         : undefined;
     reset();
-    if (!path) return;
+    if (!path) {
+      last = undefined;
+      return;
+    }
     if (active) {
       if (drop) actions.drop(path, drop);
       return;
@@ -155,7 +167,9 @@ export function gesture(scene: Scene, actions: Actions) {
     last = e.ctrlKey || e.metaKey ? undefined : { path, time: e.timeStamp };
     actions.select(path, e.ctrlKey || e.metaKey);
   };
-  el.onpointercancel = reset;
+  el.onpointercancel = (e) => {
+    if (drag?.id === e.pointerId) reset();
+  };
   el.onlostpointercapture = (e) => {
     if (e.pointerId === drag?.id) reset();
   };
@@ -173,15 +187,19 @@ export function gesture(scene: Scene, actions: Actions) {
   };
   el.onwheel = (e) => {
     e.preventDefault();
-    const r = el.getBoundingClientRect(),
-      dy = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
-    if (!e.ctrlKey && (e.shiftKey || e.deltaX))
-      scene.pan(-(e.deltaX || dy), e.shiftKey ? 0 : -dy);
-    else
-      scene.zoom(Math.exp(-dy * (e.ctrlKey ? 0.008 : 0.002)), {
-        x: e.clientX - r.left,
-        y: e.clientY - r.top,
-      });
+    const unit =
+      e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? el.clientHeight : 1;
+    const dy = e.deltaY * unit;
+    if (!e.ctrlKey && (e.shiftKey || e.deltaX)) {
+      scene.pan(-(e.deltaX * unit || dy), e.shiftKey ? 0 : -dy);
+      return;
+    }
+    if (!dy) return;
+    const r = el.getBoundingClientRect();
+    scene.zoom(Math.exp(-dy * (e.ctrlKey ? 0.008 : 0.002)), {
+      x: e.clientX - r.left,
+      y: e.clientY - r.top,
+    });
   };
   return () => {
     const active = !!drag;

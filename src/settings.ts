@@ -13,7 +13,6 @@ export type Preferences = {
   focusPath: string | null;
   spacing: Spacing;
   views: SavedView[];
-  dots: boolean;
   motion: boolean;
   columns: boolean;
   semantic: boolean;
@@ -75,7 +74,6 @@ export function preferences(data: unknown): Preferences {
     motion: raw.motion !== false,
     columns: raw.columns !== false,
     semantic: raw.semantic !== false,
-    dots: raw.dots !== false,
     theme: raw.theme === "dark" || raw.theme === "light" ? raw.theme : "auto",
   };
 }

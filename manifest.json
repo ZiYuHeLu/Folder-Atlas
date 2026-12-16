@@ -1,7 +1,7 @@
 {
   "id": "vault-branch-canvas",
   "name": "Folder Atlas",
-  "version": "2.1.1",
+  "version": "2.1.3",
   "minAppVersion": "1.15.1",
   "description": "Browse and organize your vault as an interactive mind map. Find, create, rename, and move notes and folders in place.",
   "author": "Folder Atlas contributors",

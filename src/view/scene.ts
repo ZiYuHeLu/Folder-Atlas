@@ -6,12 +6,19 @@ import { setIcon } from "obsidian";
 import {
   Columns,
   layout,
+  type Box,
   type Layout,
   type Positioned,
   type Spacing,
   type Point,
 } from "../core/layout";
-import { fit, toWorld, zoomAt, type Transform } from "../core/geometry";
+import {
+  fit,
+  intersects,
+  toWorld,
+  zoomAt,
+  type Transform,
+} from "../core/geometry";
 import type { Node } from "../core/tree";
 
 export function tool(
@@ -50,7 +57,17 @@ export class Scene {
   private preview: Preview;
   private mode?: Mode;
   private edgeCache?: { x: number; y: number; width: number; height: number };
-  private hot = false;
+  private buffer?: {
+    compact: boolean;
+    bounds: Box;
+    scale: number;
+    tiny: boolean;
+    y: number;
+    h: number;
+    w: number;
+  };
+  private zoomText = "";
+  private overviewNodes?: Positioned[];
   private modeLabel: HTMLElement;
   private primary?: string;
   private reflow?: () => void;
@@ -66,6 +83,12 @@ export class Scene {
   }
   interrupt() {
     this.motion.cancelCamera();
+  }
+  pauseForPointer() {
+    if (!this.motion.target) return;
+    this.interrupt();
+    this.updatePreview(this.canvas.clientWidth, this.canvas.clientHeight);
+    this.onCamera();
   }
   settle() {
     const dest = this.destination;
@@ -143,6 +166,8 @@ export class Scene {
     this.preview.hide();
     this.reflow = undefined;
     this.mode = undefined;
+    this.overviewNodes = undefined;
+    this.buffer = undefined;
     this.edgeCache = undefined;
     this.map = undefined;
     this.columns = undefined;
@@ -169,6 +194,8 @@ export class Scene {
         ? this.motion.capture(this.elements, cam)
         : undefined;
     const prior = before?.size ? new Map(this.elements) : undefined;
+    this.overviewNodes = undefined;
+    this.buffer = undefined;
     this.edgeCache = undefined;
     const old = anchor && this.map?.byPath.get(anchor);
     this.expanded = open;
@@ -222,6 +249,8 @@ export class Scene {
     this.primary = ancestors[ancestors.length - 1];
     this.active = new Set(ancestors);
     this.selected = selected;
+    this.overviewNodes = undefined;
+    this.buffer = undefined;
     this.edgeCache = undefined;
     this.paint();
     this.reflow?.();
@@ -277,17 +306,18 @@ export class Scene {
     const { scale, x, y } = this.camera,
       w = this.canvas.clientWidth,
       h = this.canvas.clientHeight;
-    const clip = {
-      ...toWorld({ x: -70, y: -70 }, this.camera),
-      width: (w + 140) / scale,
-      height: (h + 140) / scale,
+    const viewport = {
+      ...toWorld({ x: 0, y: 0 }, this.camera),
+      width: w / scale,
+      height: h / scale,
     };
     this.world.setCssStyles({
       transform: `translate(${x}px,${y}px) scale(${scale})`,
     });
-    this.canvas.setCssStyles({ backgroundPosition: x + "px " + y + "px" });
+
     const mode = this.semantic ? modeAt(scale, this.mode) : "titles";
     if (mode !== this.mode) {
+      this.buffer = undefined;
       this.edgeCache = undefined;
       this.canvas.dataset.mode = mode;
       this.mode = mode;
@@ -301,39 +331,87 @@ export class Scene {
         }[mode],
       );
     }
-    this.edges(clip);
-    this.modeLabel.hidden = !this.semantic;
-    this.value.setText(
-      (scale < 0.1 ? (scale * 100).toFixed(1) : Math.round(scale * 100)) + "%",
-    );
-    const visible = new Set<string>(),
-      marks: string[] = [];
+    if (this.modeLabel.hidden === this.semantic)
+      this.modeLabel.hidden = !this.semantic;
+    const zoomText =
+      (scale < 0.1 ? (scale * 100).toFixed(1) : Math.round(scale * 100)) + "%";
+    if (zoomText !== this.zoomText) {
+      this.zoomText = zoomText;
+      this.value.setText(zoomText);
+    }
+
+    // Reuse the padded node layer while the viewport is inside it.
+    // Fixed-size captions depend on scale. Tiny maps also reserve space for the toolbar.
     const mini = mode === "overview" || mode === "branches";
-    const occupied: { x: number; y: number; r: number; b: number }[] = [];
-    const boxes = this.columns.visible(clip);
     const tiny =
       mode === "overview" &&
       this.map.bounds.width * scale < Math.min(310, w * 0.44) &&
       scale < 0.22;
-    const ordered = mini
-      ? [...boxes].sort(
-          (a, b) =>
-            Number(this.selected.has(b.node.path)) -
-              Number(this.selected.has(a.node.path)) || a.depth - b.depth,
-        )
-      : boxes;
+    const compact = !this.semantic && scale < 0.27;
+    const cache = this.buffer;
+    if (
+      cache &&
+      cache.tiny === tiny &&
+      (!mini || cache.scale === scale) &&
+      (!tiny || (cache.w === w && cache.h === h && cache.y === y)) &&
+      cache.compact === compact &&
+      cache.bounds.x <= viewport.x &&
+      cache.bounds.y <= viewport.y &&
+      cache.bounds.x + cache.bounds.width >= viewport.x + viewport.width &&
+      cache.bounds.y + cache.bounds.height >= viewport.y + viewport.height &&
+      cache.bounds.height <= viewport.height * 2
+    ) {
+      this.updatePreview(w, h);
+      return;
+    }
+    const pad = (mini ? 110 : 85) / scale;
+    const clip = {
+      x: viewport.x - pad,
+      y: viewport.y - pad,
+      width: viewport.width + pad * 2,
+      height: viewport.height + pad * 2,
+    };
+    this.buffer = { bounds: clip, scale, tiny, y, h, w, compact };
+    this.edges(clip);
+    const visible = new Set<string>(),
+      marks: string[] = [];
+    const occupied: { x: number; y: number; r: number; b: number }[] = [];
+    const boxes = this.columns.visible(clip);
+    const eligible = (b: Positioned) =>
+      !b.depth ||
+      this.selected.has(b.node.path) ||
+      (b.node.type === "folder" &&
+        (mode === "branches" || b.depth === 1 || this.active.has(b.node.path)));
+    // Sort only labels competing for space. Notes drawn as strokes need no ordering.
+    const candidates: Positioned[] = [];
+    const showMarks = !tiny || this.map.nodes.length < 500;
+    if (mini) {
+      if (!showMarks) {
+        // At atlas scale the only visible items are the top folders and the active path.
+        this.overviewNodes ??= this.map.nodes.filter(eligible);
+        for (const box of this.overviewNodes) {
+          if (intersects(box, clip)) candidates.push(box);
+        }
+      } else {
+        for (const box of boxes) {
+          if (eligible(box)) candidates.push(box);
+          else marks.push(`M${box.x} ${box.y + box.height / 2}h${box.width}`);
+        }
+      }
+      candidates.sort(
+        (a, b) =>
+          Number(this.selected.has(b.node.path)) -
+            Number(this.selected.has(a.node.path)) || a.depth - b.depth,
+      );
+    }
+    const ordered = mini ? candidates : boxes;
     const leader: string[] = [];
     for (const box of ordered) {
       const path = box.node.path;
       let caption = false,
         shift = 0;
       if (mini) {
-        const eligible =
-          !box.depth ||
-          this.selected.has(path) ||
-          (box.node.type === "folder" &&
-            (mode === "branches" || box.depth === 1 || this.active.has(path)));
-        if (eligible && occupied.length < 90) {
+        if (occupied.length < 90) {
           if (tiny) shift = box.depth === 0 ? -Math.min(185, w * 0.38) : 32;
           const x0 = box.x * scale + shift,
             y0 = (box.y + box.height / 2) * scale;
@@ -365,16 +443,22 @@ export class Scene {
       }
       if (
         (mini && !caption) ||
-        (!this.semantic &&
-          scale < 0.27 &&
-          box.depth &&
-          !this.selected.has(path))
+        (compact && box.depth && !this.selected.has(path))
       ) {
-        if (!tiny || this.map.nodes.length < 500)
+        if (showMarks)
           marks.push(`M${box.x} ${box.y + box.height / 2}h${box.width}`);
         continue;
       }
       visible.add(path);
+      const existing = this.elements.get(path);
+      if (cache && existing) {
+        if (
+          caption &&
+          (cache.scale !== scale || cache.tiny !== tiny || cache.w !== w)
+        )
+          this.position(existing, box, caption, scale, shift);
+        continue;
+      }
       const node = this.render(box, caption, scale, shift);
       node.toggleClass("route", this.active.has(path));
       node.toggleClass("selected", this.selected.has(path));
@@ -385,11 +469,21 @@ export class Scene {
         div.remove();
         this.elements.delete(key);
       }
-    const selected = this.primary && this.map.byPath.get(this.primary);
+    this.updatePreview(w, h);
+    if (leader.length) marks.push(...leader);
+    this.paths[2].classList.toggle("leaders", tiny);
+    const strokes = marks.join(" ");
+    if (this.paths[2].getAttribute("d") !== strokes)
+      this.paths[2].setAttribute("d", strokes);
+  }
+  private updatePreview(w: number, h: number) {
+    const { x, y, scale } = this.camera;
+    const selected = this.primary && this.map?.byPath.get(this.primary);
     if (
+      (this.mode === "summary" || this.mode === "reading") &&
       selected &&
       selected.node.type === "file" &&
-      visible.has(selected.node.path) &&
+      this.elements.has(selected.node.path) &&
       !this.motion.target
     ) {
       const cx = (selected.x + selected.width / 2) * scale + x,
@@ -398,14 +492,10 @@ export class Scene {
         cx >= 0 && cx <= w && cy >= 0 && cy <= h
           ? selected.node.path
           : undefined,
-        mode,
+        this.mode,
         cx > w * 0.55,
       );
     } else this.preview.hide();
-    if (leader.length) marks.push(...leader);
-    this.paths[2].classList.toggle("leaders", tiny);
-    if (this.paths[2].getAttribute("d") !== marks.join(" "))
-      this.paths[2].setAttribute("d", marks.join(" "));
   }
   private render(
     box: Positioned,
@@ -459,6 +549,16 @@ export class Scene {
         plus.tabIndex = -1;
       }
     }
+    this.position(div, box, caption, scale, shift);
+    return div;
+  }
+  private position(
+    div: HTMLElement,
+    box: Positioned,
+    caption: boolean,
+    scale: number,
+    shift: number,
+  ) {
     if (!caption) {
       div.setCssStyles({
         width: box.width + "px",
@@ -479,7 +579,6 @@ export class Scene {
           ")",
       });
     }
-    return div;
   }
   private glide(to: Transform, duration = 215) {
     this.motion.move(

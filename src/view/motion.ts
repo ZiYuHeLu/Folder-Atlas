@@ -10,7 +10,17 @@ export class Motion {
   private reduced: MediaQueryList;
   private animations = new Map<HTMLElement, Animation>();
   private exits = new Set<HTMLElement>();
-  target?: Transform;
+  private flight?: {
+    from: Transform;
+    to: Transform;
+    display: (view: Transform) => void;
+    start: number;
+    duration: number;
+    lastFrame?: number;
+  };
+  get target() {
+    return this.flight?.to;
+  }
   enabled = true;
   constructor(private canvas: HTMLElement) {
     this.win = canvas.ownerDocument.defaultView!;
@@ -20,9 +30,10 @@ export class Motion {
     return this.enabled && !this.reduced.matches;
   }
   cancelCamera() {
+    if (!this.target && !this.frame) return;
     this.win.cancelAnimationFrame(this.frame);
     this.frame = 0;
-    this.target = undefined;
+    this.flight = undefined;
     this.canvas.removeClass("fa-moving");
   }
   move(
@@ -31,29 +42,42 @@ export class Motion {
     display: (t: Transform) => void,
     duration = 215,
   ) {
-    this.cancelCamera();
     if (
       !this.allowed ||
       !duration ||
       (from.scale === to.scale &&
         Math.abs(to.x - from.x) + Math.abs(to.y - from.y) < 0.25)
     ) {
+      this.cancelCamera();
       display(to);
       return;
     }
-    const start = this.win.performance.now();
-    this.target = to;
+    // Keep one outstanding frame. A wheel burst can update the destination
+    // many times between paints, but must never reset progress to zero.
+    const previous = this.flight;
+    const start =
+      previous?.lastFrame ?? previous?.start ?? this.win.performance.now();
+    this.flight = { from, to, display, start, duration };
+    if (previous) return;
     this.canvas.addClass("fa-moving");
-    const tick = (now: number) => {
-      const t = this.allowed
-        ? Math.min(1, Math.max(0, (now - start) / duration))
-        : 1;
-      if (t >= 1) this.cancelCamera();
-      display(interpolate(from, to, t));
-      if (t < 1) this.frame = this.win.requestAnimationFrame(tick);
-    };
-    this.frame = this.win.requestAnimationFrame(tick);
+    this.frame = this.win.requestAnimationFrame(this.tick);
   }
+  private tick = (now: number) => {
+    const flight = this.flight;
+    if (!flight) return;
+    const { from, to, start, duration, display } = flight;
+    const t = this.allowed
+      ? Math.min(1, Math.max(0, (now - start) / duration))
+      : 1;
+    if (t >= 1) {
+      this.cancelCamera();
+      display(to);
+      return;
+    }
+    flight.lastFrame = now;
+    this.frame = this.win.requestAnimationFrame(this.tick);
+    display(interpolate(from, to, t));
+  };
   stop() {
     this.cancelCamera();
     for (const anim of this.animations.values()) anim.cancel();

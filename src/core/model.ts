@@ -7,6 +7,7 @@ const collator = new Intl.Collator("en", {
 const norm = (s: string) => s.normalize("NFKC").toLowerCase();
 export class Directory {
   readonly nodes = new Map<string, Node>();
+  folderCount = 0;
   private terms = new Map<Node, { name: string; path: string }>();
   constructor(
     public root: string,
@@ -15,6 +16,7 @@ export class Directory {
     this.load();
   }
   load() {
+    this.folderCount = 0;
     this.nodes.clear();
     this.terms.clear();
     const entry = this.read(this.root);
@@ -29,6 +31,7 @@ export class Directory {
       parentId,
       children: [],
     };
+    if (n.type === "folder") this.folderCount++;
     this.nodes.set(n.path, n);
     this.terms.set(n, { name: norm(n.name), path: norm(n.path) });
     n.children = (e.children ?? []).map((k) => this.insert(k, n.id));
@@ -51,6 +54,7 @@ export class Directory {
     if (parent) parent.children = parent.children.filter((c) => c !== old);
     const pending = [old];
     for (const b of pending) {
+      if (b.type === "folder") this.folderCount--;
       this.nodes.delete(b.path);
       this.terms.delete(b);
       for (const c of b.children) pending.push(c);

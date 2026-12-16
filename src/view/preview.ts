@@ -35,7 +35,7 @@ export class Preview {
       this.hide();
       return;
     }
-    this.el.toggleClass("left", side);
+    if (this.el.hasClass("left") !== side) this.el.toggleClass("left", side);
     const file = this.app.vault.getAbstractFileByPath(path);
     if (!(file instanceof TFile)) {
       this.hide();
@@ -43,6 +43,7 @@ export class Preview {
     }
     const key = JSON.stringify([path, mode, file.stat.mtime]);
     if (key === this.key) return;
+    if (this.el.dataset.path !== path) this.el.scrollTop = 0;
     this.hide();
     this.key = key;
     const ticket = ++this.ticket;

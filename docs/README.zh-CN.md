@@ -2,7 +2,7 @@
 
 在 Obsidian 里把文件夹展开成一张可以直接整理的导图。文件夹是分支，Markdown 笔记是叶子。你可以把笔记拖到另一条分支，放大读一段正文，再回到刚才的位置。
 
-[English](../README.md) · [下载 2.1.1](https://github.com/ZiYuHeLu/Folder-Atlas/releases/tag/2.1.1)
+[English](../README.md) · [下载 2.1.3](https://github.com/ZiYuHeLu/Folder-Atlas/releases/tag/2.1.3)
 
 ![30 篇机器学习笔记按顺序自动排成三列](./columns.png)
 
@@ -35,7 +35,9 @@
 
 需要 Obsidian 1.15.1 或更高版本。界面主要使用简体中文，已在 Windows 桌面端测试。移动设备、macOS 和 Linux 尚未实机验证。
 
-从 [GitHub Release](https://github.com/ZiYuHeLu/Folder-Atlas/releases/tag/2.1.1) 获取 `main.js`、`manifest.json` 和 `styles.css`，放入库内的 `.obsidian/plugins/vault-branch-canvas/`，重启后在第三方插件设置中启用 Folder Atlas。也可以直接将该版本的 ZIP 解压到此目录。
+在 [Obsidian 插件市场](https://community.obsidian.md/plugins/vault-branch-canvas) 选择 **Add to Obsidian**，安装并启用 Folder Atlas。
+
+如需手动安装，从 [GitHub Release](https://github.com/ZiYuHeLu/Folder-Atlas/releases/tag/2.1.3) 获取 `main.js`、`manifest.json` 和 `styles.css`，放入库内的 `.obsidian/plugins/vault-branch-canvas/`，重启后在第三方插件设置中启用 Folder Atlas。也可以直接将该版本的 ZIP 解压到此目录。
 
 手动升级请先停用并备份旧目录，保留 `data.json`。同一库内只保留一份该 ID 的插件。
 
